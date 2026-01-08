@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background-color: #1a1a1a;
+      color: #e0e0e0;
+    }
+
+    input, button, select {
+      padding: 0.5rem;
+      margin: 0.25rem 0;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid #444;
+    }
+
+    input, select {
+      background-color: #2a2a2a;
+      color: #e0e0e0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #3a3a3a;
+      color: #e0e0e0;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #4a4a4a;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    label {
+      display: block;
+      margin: 0.5rem 0;
+    }
+
+    label input {
+      width: 150px;
+      margin-left: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid #333;
+    }
+
+    th {
+      color: #888;
+      font-weight: normal;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <div id="auth-section">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <div style="margin-top: 0.5rem;">
+      <button id="login-btn">Login</button>
+      <button id="signup-btn">Sign Up</button>
+    </div>
+    <p id="auth-error" style="color: #ff6b6b;"></p>
+  </div>
+
+  <div id="app-section" class="hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2>Expense Tracker</h2>
+      <div>
+        <button id="reset-btn" style="background-color: #5a2a2a; margin-right: 0.5rem;">Reset Account</button>
+        <button id="logout-btn">Logout</button>
+      </div>
+    </div>
+
+    <div id="balance-setup" class="hidden">
+      <h3>Set Starting Balances</h3>
+      <p style="color: #888;">Add your accounts to get started.</p>
+      
+      <div id="setup-accounts-list"></div>
+      
+      <div style="margin-top: 1rem; padding: 1rem; background: #2a2a2a; border-radius: 4px;">
+        <h4 style="margin-top: 0;">Add Account</h4>
+        <input type="text" id="setup-account-name" placeholder="Account name (e.g. Chase Sapphire)">
+        <select id="setup-account-type">
+          <option value="bank">Bank Account (Checking, Savings, Cash)</option>
+          <option value="credit">Credit Card</option>
+        </select>
+        <input type="number" id="setup-account-balance" placeholder="Starting balance (or amount owed)" step="0.01">
+        <button id="setup-add-account-btn" style="width: 100%; margin-top: 0.5rem;">Add Account</button>
+      </div>
+      
+      <button id="save-balances-btn" style="width: 100%; margin-top: 1rem;">Save and Continue</button>
+    </div>
+
+    <div id="main-app" class="hidden">
+      <h3>Account Balances</h3>
+      <div id="balance-summary" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
+        <p style="color: #888;">Loading...</p>
+      </div>
+      
+      <div style="margin-bottom: 1rem;">
+        <button id="add-account-btn" style="background-color: #3a3a3a;">+ Add Account</button>
+      </div>
+      
+      <div id="add-account-form" class="hidden" style="margin-bottom: 1rem; padding: 1rem; background: #2a2a2a; border-radius: 4px;">
+        <h4 style="margin-top: 0;">Add New Account</h4>
+        <input type="text" id="new-account-name" placeholder="Account name">
+        <select id="new-account-type">
+          <option value="bank">Bank Account</option>
+          <option value="credit">Credit Card</option>
+        </select>
+        <input type="number" id="new-account-balance" placeholder="Starting balance" step="0.01">
+        <div style="margin-top: 0.5rem;">
+          <button id="save-new-account-btn">Save</button>
+          <button id="cancel-new-account-btn" style="background-color: #5a2a2a;">Cancel</button>
+        </div>
+      </div>
+
+      <div id="edit-account-form" class="hidden" style="margin-bottom: 1rem; padding: 1rem; background: #2a2a2a; border-radius: 4px;">
+        <h4 style="margin-top: 0;">Edit Account</h4>
+        <p id="edit-account-name" style="color: #e0e0e0; margin: 0.5rem 0;"></p>
+        <input type="number" id="edit-account-balance" placeholder="Starting balance" step="0.01">
+        <div style="margin-top: 0.5rem;">
+          <button id="save-edit-account-btn">Save</button>
+          <button id="cancel-edit-account-btn" style="background-color: #5a2a2a;">Cancel</button>
+          <button id="delete-account-btn" style="background-color: #8b0000;">Delete Account</button>
+        </div>
+      </div>
+
+      <h3>Add Expense</h3>
+      <input type="text" id="expense-name" placeholder="Name (e.g. Trader Joe's run)">
+      <input type="number" id="expense-amount" placeholder="Amount" step="0.01">
+      <select id="expense-category">
+        <option value="">Select category</option>
+      </select>
+      <input type="text" id="expense-category-new" placeholder="Or type new category">
+      <select id="expense-account">
+        <option value="">Select account</option>
+      </select>
+      <input type="date" id="expense-date">
+      <button id="add-expense-btn" style="width: 100%; margin-top: 0.5rem;">Add Expense</button>
+
+      <h3>Add Income</h3>
+      <input type="text" id="income-name" placeholder="Name (e.g. Paycheck)">
+      <input type="number" id="income-amount" placeholder="Amount" step="0.01">
+      <select id="income-account">
+        <option value="">Select account</option>
+      </select>
+      <input type="date" id="income-date">
+      <button id="add-income-btn" style="width: 100%; margin-top: 0.5rem;">Add Income</button>
+
+      <h3>Pay Credit Card</h3>
+      <select id="payment-from">
+        <option value="">Pay from account</option>
+      </select>
+      <select id="payment-card">
+        <option value="">Select card to pay</option>
+      </select>
+      <input type="number" id="payment-amount" placeholder="Amount" step="0.01">
+      <input type="date" id="payment-date">
+      <button id="add-payment-btn" style="width: 100%; margin-top: 0.5rem;">Make Payment</button>
+
+      <h3>Transfer Between Accounts</h3>
+      <select id="transfer-from">
+        <option value="">From account</option>
+      </select>
+      <select id="transfer-to">
+        <option value="">To account</option>
+      </select>
+      <input type="number" id="transfer-amount" placeholder="Amount" step="0.01">
+      <input type="date" id="transfer-date">
+      <button id="add-transfer-btn" style="width: 100%; margin-top: 0.5rem;">Transfer</button>
+
+      <h3>Recent Transactions</h3>
+      <div id="transaction-list">
+        <p style="color: #888;">No transactions yet.</p>
+      </div>
+
+      <h3>Monthly Summary</h3>
+      <div style="margin-bottom: 0.5rem;">
+        <select id="summary-month">
+          <option value="">Select month</option>
+        </select>
+      </div>
+      <div id="monthly-summary">
+        <p style="color: #888;">Select a month to see summary.</p>
+      </div>
+
+      <h3>Monthly Goals</h3>
+      <div id="goals-section">
+        <div id="goals-list">
+          <p style="color: #888;">No goals set yet.</p>
+        </div>
+        <div style="margin-top: 1rem; padding: 1rem; background: #2a2a2a; border-radius: 4px;">
+          <h4 style="margin-top: 0;">Add Goal</h4>
+          <input type="text" id="goal-name" placeholder="Goal (e.g. Save $500)">
+          <select id="goal-month">
+            <option value="">Select month</option>
+          </select>
+          <button id="add-goal-btn" style="width: 100%; margin-top: 0.5rem;">Add Goal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc, setDoc, getDoc, getDocs, doc, serverTimestamp, query, where, orderBy, onSnapshot, deleteDoc, limit, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyAdcYESJTpdTE3B2rAi-ZD8O0SsoHqVe4A",
+      authDomain: "samay-expense-tracker.firebaseapp.com",
+      projectId: "samay-expense-tracker",
+      storageBucket: "samay-expense-tracker.firebasestorage.app",
+      messagingSenderId: "376010410034",
+      appId: "1:376010410034:web:ddf59835f25d8a7e0f542b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DOM elements
+    const authSection = document.getElementById('auth-section');
+    const appSection = document.getElementById('app-section');
+    const balanceSetup = document.getElementById('balance-setup');
+    const mainApp = document.getElementById('main-app');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const authError = document.getElementById('auth-error');
+
+    let currentUserData = null;
+    let allTransactions = [];
+    let unsubscribeTransactions = null;
+    let unsubscribeAllTransactions = null;
+
+    // Temporary accounts during setup
+    let setupAccounts = [];
+
+    // Listen for auth state changes
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        authSection.classList.add('hidden');
+        appSection.classList.remove('hidden');
+        
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (userDoc.exists()) {
+          currentUserData = userDoc.data();
+          if (!currentUserData.goals) currentUserData.goals = [];
+          balanceSetup.classList.add('hidden');
+          mainApp.classList.remove('hidden');
+          populateAccountDropdowns();
+          populateCategoryDropdown();
+          populateMonthDropdown();
+          populateGoalMonthDropdown();
+          renderGoals();
+          loadTransactions(user.uid);
+        } else {
+          setupAccounts = [];
+          renderSetupAccounts();
+          balanceSetup.classList.remove('hidden');
+          mainApp.classList.add('hidden');
+        }
+      } else {
+        authSection.classList.remove('hidden');
+        appSection.classList.add('hidden');
+        if (unsubscribeTransactions) unsubscribeTransactions();
+        if (unsubscribeAllTransactions) unsubscribeAllTransactions();
+      }
+    });
+
+    // Login
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      try {
+        authError.textContent = '';
+        await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+      } catch (e) {
+        authError.textContent = e.message;
+      }
+    });
+
+    // Sign up
+    document.getElementById('signup-btn').addEventListener('click', async () => {
+      try {
+        authError.textContent = '';
+        await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+      } catch (e) {
+        authError.textContent = e.message;
+      }
+    });
+
+    // Logout
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+    // Setup: Add account to temporary list
+    document.getElementById('setup-add-account-btn').addEventListener('click', () => {
+      const name = document.getElementById('setup-account-name').value.trim();
+      const type = document.getElementById('setup-account-type').value;
+      const balance = parseFloat(document.getElementById('setup-account-balance').value) || 0;
+
+      if (!name) {
+        alert('Please enter an account name.');
+        return;
+      }
+
+      if (setupAccounts.find(a => a.name === name)) {
+        alert('Account with this name already exists.');
+        return;
+      }
+
+      setupAccounts.push({ name, type, startingBalance: balance });
+      renderSetupAccounts();
+
+      document.getElementById('setup-account-name').value = '';
+      document.getElementById('setup-account-balance').value = '';
+    });
+
+    function renderSetupAccounts() {
+      const container = document.getElementById('setup-accounts-list');
+      if (setupAccounts.length === 0) {
+        container.innerHTML = '<p style="color: #888;">No accounts added yet.</p>';
+        return;
+      }
+
+      let html = '';
+      setupAccounts.forEach((acc, index) => {
+        const typeLabel = acc.type === 'credit' ? 'Credit Card' : 'Bank Account';
+        const balanceLabel = acc.type === 'credit' ? 'Owed' : 'Balance';
+        html += `<div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: #2a2a2a; border-radius: 4px; margin-bottom: 0.5rem;">
+          <span>${acc.name} (${typeLabel}) — ${balanceLabel}: $${acc.startingBalance.toFixed(2)}</span>
+          <button class="remove-setup-account" data-index="${index}" style="background-color: #5a2a2a; padding: 0.25rem 0.5rem;">Remove</button>
+        </div>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll('.remove-setup-account').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setupAccounts.splice(parseInt(btn.dataset.index), 1);
+          renderSetupAccounts();
+        });
+      });
+    }
+
+    // Save starting balances
+    document.getElementById('save-balances-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      if (setupAccounts.length === 0) {
+        alert('Please add at least one account.');
+        return;
+      }
+
+      const userData = {
+        accounts: setupAccounts,
+        categories: [],
+        goals: []
+      };
+
+      await setDoc(doc(db, 'users', user.uid), userData);
+      currentUserData = userData;
+      
+      balanceSetup.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      populateAccountDropdowns();
+      populateCategoryDropdown();
+      populateMonthDropdown();
+      populateGoalMonthDropdown();
+      renderGoals();
+      loadTransactions(user.uid);
+    });
+
+    // Show/hide add account form in main app
+    document.getElementById('add-account-btn').addEventListener('click', () => {
+      document.getElementById('add-account-form').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-new-account-btn').addEventListener('click', () => {
+      document.getElementById('add-account-form').classList.add('hidden');
+      document.getElementById('new-account-name').value = '';
+      document.getElementById('new-account-balance').value = '';
+    });
+
+    // Edit account form handlers
+    document.getElementById('cancel-edit-account-btn').addEventListener('click', () => {
+      document.getElementById('edit-account-form').classList.add('hidden');
+    });
+
+    document.getElementById('save-edit-account-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const accountName = document.getElementById('edit-account-form').dataset.accountName;
+      const newBalance = parseFloat(document.getElementById('edit-account-balance').value) || 0;
+
+      const acc = currentUserData.accounts.find(a => a.name === accountName);
+      if (acc) {
+        acc.startingBalance = newBalance;
+        await updateDoc(doc(db, 'users', user.uid), { accounts: currentUserData.accounts });
+        document.getElementById('edit-account-form').classList.add('hidden');
+        updateBalanceDisplay();
+      }
+    });
+
+    document.getElementById('delete-account-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const accountName = document.getElementById('edit-account-form').dataset.accountName;
+      
+      const confirmDelete = confirm(`Are you sure you want to delete "${accountName}"? This will not delete transactions associated with this account.`);
+      if (!confirmDelete) return;
+
+      currentUserData.accounts = currentUserData.accounts.filter(a => a.name !== accountName);
+      await updateDoc(doc(db, 'users', user.uid), { accounts: currentUserData.accounts });
+      
+      document.getElementById('edit-account-form').classList.add('hidden');
+      populateAccountDropdowns();
+      updateBalanceDisplay();
+    });
+
+    document.getElementById('save-new-account-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const name = document.getElementById('new-account-name').value.trim();
+      const type = document.getElementById('new-account-type').value;
+      const balance = parseFloat(document.getElementById('new-account-balance').value) || 0;
+
+      if (!name) {
+        alert('Please enter an account name.');
+        return;
+      }
+
+      if (currentUserData.accounts.find(a => a.name === name)) {
+        alert('Account with this name already exists.');
+        return;
+      }
+
+      currentUserData.accounts.push({ name, type, startingBalance: balance });
+      await updateDoc(doc(db, 'users', user.uid), { accounts: currentUserData.accounts });
+
+      document.getElementById('add-account-form').classList.add('hidden');
+      document.getElementById('new-account-name').value = '';
+      document.getElementById('new-account-balance').value = '';
+
+      populateAccountDropdowns();
+      updateBalanceDisplay();
+    });
+
+    function populateAccountDropdowns() {
+      const expenseAccount = document.getElementById('expense-account');
+      const incomeAccount = document.getElementById('income-account');
+      const paymentFrom = document.getElementById('payment-from');
+      const paymentCard = document.getElementById('payment-card');
+      const transferFrom = document.getElementById('transfer-from');
+      const transferTo = document.getElementById('transfer-to');
+
+      const bankAccounts = currentUserData.accounts.filter(a => a.type === 'bank');
+      const creditCards = currentUserData.accounts.filter(a => a.type === 'credit');
+
+      // Expense can come from any account
+      expenseAccount.innerHTML = '<option value="">Select account</option>';
+      currentUserData.accounts.forEach(acc => {
+        expenseAccount.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+
+      // Income goes to bank accounts only
+      incomeAccount.innerHTML = '<option value="">Select account</option>';
+      bankAccounts.forEach(acc => {
+        incomeAccount.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+
+      // Payment from bank accounts
+      paymentFrom.innerHTML = '<option value="">Pay from account</option>';
+      bankAccounts.forEach(acc => {
+        paymentFrom.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+
+      // Payment to credit cards
+      paymentCard.innerHTML = '<option value="">Select card to pay</option>';
+      creditCards.forEach(acc => {
+        paymentCard.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+
+      // Transfer from bank accounts
+      transferFrom.innerHTML = '<option value="">From account</option>';
+      bankAccounts.forEach(acc => {
+        transferFrom.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+
+      // Transfer to bank accounts
+      transferTo.innerHTML = '<option value="">To account</option>';
+      bankAccounts.forEach(acc => {
+        transferTo.innerHTML += `<option value="${acc.name}">${acc.name}</option>`;
+      });
+    }
+
+    function populateCategoryDropdown() {
+      const categorySelect = document.getElementById('expense-category');
+      categorySelect.innerHTML = '<option value="">Select category</option>';
+      (currentUserData.categories || []).forEach(cat => {
+        categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+      });
+    }
+
+    function populateMonthDropdown() {
+      const monthSelect = document.getElementById('summary-month');
+      monthSelect.innerHTML = '<option value="">Select month</option>';
+
+      const now = new Date();
+      for (let i = 0; i < 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+        monthSelect.innerHTML += `<option value="${value}">${label}</option>`;
+      }
+    }
+
+    function populateGoalMonthDropdown() {
+      const monthSelect = document.getElementById('goal-month');
+      monthSelect.innerHTML = '<option value="">Select month</option>';
+
+      const now = new Date();
+      for (let i = -1; i < 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+        monthSelect.innerHTML += `<option value="${value}">${label}</option>`;
+      }
+    }
+
+    // Month summary selection
+    document.getElementById('summary-month').addEventListener('change', () => {
+      updateMonthlySummary();
+    });
+
+    function updateMonthlySummary() {
+      const selectedMonth = document.getElementById('summary-month').value;
+      const summaryDiv = document.getElementById('monthly-summary');
+
+      if (!selectedMonth) {
+        summaryDiv.innerHTML = '<p style="color: #888;">Select a month to see summary.</p>';
+        return;
+      }
+
+      const [year, month] = selectedMonth.split('-');
+      const startDate = `${year}-${month}-01`;
+      const endDate = `${year}-${month}-31`;
+
+      const monthTransactions = allTransactions.filter(t => 
+        t.date >= startDate && t.date <= endDate
+      );
+
+      if (monthTransactions.length === 0) {
+        summaryDiv.innerHTML = '<p style="color: #888;">No transactions this month.</p>';
+        return;
+      }
+
+      // Calculate expenses by category
+      const byCategory = {};
+      let totalExpenses = 0;
+      let totalCreditCardPayments = 0;
+      let totalSavingsTransfers = 0;
+
+      monthTransactions.forEach(t => {
+        if (t.type === 'expense') {
+          const cat = t.category || 'Uncategorized';
+          byCategory[cat] = (byCategory[cat] || 0) + t.amount;
+          totalExpenses += t.amount;
+        } else if (t.type === 'payment') {
+          totalCreditCardPayments += t.amount;
+        } else if (t.type === 'transfer') {
+          // Check if transfer is to a savings account
+          const toAccount = currentUserData.accounts.find(a => a.name === t.toAccount);
+          if (toAccount && toAccount.name.toLowerCase().includes('saving')) {
+            totalSavingsTransfers += t.amount;
+          }
+        }
+      });
+
+      let html = '<div style="background: #2a2a2a; padding: 0.75rem; border-radius: 4px;">';
+      
+      // Savings transfers
+      if (totalSavingsTransfers > 0) {
+        html += `<div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+          <span style="font-weight: bold;">Added to Savings</span>
+          <span style="color: #6fbf73;">$${totalSavingsTransfers.toFixed(2)}</span>
+        </div>`;
+      }
+
+      // Credit card payments
+      if (totalCreditCardPayments > 0) {
+        html += `<div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+          <span style="font-weight: bold;">Credit Card Payments</span>
+          <span style="color: #6fbf73;">$${totalCreditCardPayments.toFixed(2)}</span>
+        </div>`;
+      }
+
+      if (totalSavingsTransfers > 0 || totalCreditCardPayments > 0) {
+        html += '<div style="border-top: 1px solid #444; margin: 0.5rem 0;"></div>';
+      }
+
+      // Expense categories
+      if (Object.keys(byCategory).length > 0) {
+        html += `<div style="padding: 0.25rem 0; font-weight: bold; color: #888;">Expenses by Category</div>`;
+        Object.keys(byCategory).sort().forEach(cat => {
+          html += `<div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+            <span>${cat}</span>
+            <span style="color: #ff6b6b;">$${byCategory[cat].toFixed(2)}</span>
+          </div>`;
+        });
+        html += `<div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-top: 1px solid #444; margin-top: 0.5rem; font-weight: bold;">
+          <span>Total Expenses</span>
+          <span style="color: #ff6b6b;">$${totalExpenses.toFixed(2)}</span>
+        </div>`;
+      }
+
+      html += '</div>';
+      summaryDiv.innerHTML = html;
+    }
+
+    // Goals
+    document.getElementById('add-goal-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const goalName = document.getElementById('goal-name').value.trim();
+      const goalMonth = document.getElementById('goal-month').value;
+
+      if (!goalName || !goalMonth) {
+        alert('Please enter a goal and select a month.');
+        return;
+      }
+
+      currentUserData.goals.push({ 
+        name: goalName, 
+        month: goalMonth, 
+        completed: false,
+        id: Date.now().toString()
+      });
+      await updateDoc(doc(db, 'users', user.uid), { goals: currentUserData.goals });
+
+      document.getElementById('goal-name').value = '';
+      document.getElementById('goal-month').value = '';
+
+      renderGoals();
+    });
+
+    function renderGoals() {
+      const goalsList = document.getElementById('goals-list');
+      
+      if (!currentUserData.goals || currentUserData.goals.length === 0) {
+        goalsList.innerHTML = '<p style="color: #888;">No goals set yet.</p>';
+        return;
+      }
+
+      // Sort goals by month
+      const sortedGoals = [...currentUserData.goals].sort((a, b) => a.month.localeCompare(b.month));
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Goal</th>
+              <th>Done</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sortedGoals.forEach(goal => {
+        const [year, month] = goal.month.split('-');
+        const monthLabel = new Date(year, parseInt(month) - 1, 1).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+        const checkedAttr = goal.completed ? 'checked' : '';
+        const textStyle = goal.completed ? 'text-decoration: line-through; color: #888;' : '';
+
+        html += `
+          <tr>
+            <td>${monthLabel}</td>
+            <td style="${textStyle}">${goal.name}</td>
+            <td><input type="checkbox" class="goal-checkbox" data-id="${goal.id}" ${checkedAttr}></td>
+            <td><button class="delete-goal-btn" data-id="${goal.id}" style="background-color: #5a2a2a; padding: 0.25rem 0.5rem;">Delete</button></td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      goalsList.innerHTML = html;
+
+      // Attach checkbox handlers
+      goalsList.querySelectorAll('.goal-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', async () => {
+          const goalId = checkbox.dataset.id;
+          const goal = currentUserData.goals.find(g => g.id === goalId);
+          if (goal) {
+            goal.completed = checkbox.checked;
+            await updateDoc(doc(db, 'users', auth.currentUser.uid), { goals: currentUserData.goals });
+            renderGoals();
+          }
+        });
+      });
+
+      // Attach delete handlers
+      goalsList.querySelectorAll('.delete-goal-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const goalId = btn.dataset.id;
+          currentUserData.goals = currentUserData.goals.filter(g => g.id !== goalId);
+          await updateDoc(doc(db, 'users', auth.currentUser.uid), { goals: currentUserData.goals });
+          renderGoals();
+        });
+      });
+    }
+
+    // Reset account
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+      const firstConfirm = confirm('Are you sure you want to reset your account? This will delete all your transactions and balances.');
+      if (!firstConfirm) return;
+
+      const secondConfirm = confirm('This action cannot be undone. Are you absolutely sure?');
+      if (!secondConfirm) return;
+
+      const user = auth.currentUser;
+      if (!user) return;
+
+      if (unsubscribeTransactions) unsubscribeTransactions();
+      if (unsubscribeAllTransactions) unsubscribeAllTransactions();
+
+      const transactionsQuery = query(
+        collection(db, 'transactions'),
+        where('userId', '==', user.uid)
+      );
+      const transactionsSnapshot = await getDocs(transactionsQuery);
+      const deletePromises = [];
+      transactionsSnapshot.forEach((docSnap) => {
+        deletePromises.push(deleteDoc(doc(db, 'transactions', docSnap.id)));
+      });
+      await Promise.all(deletePromises);
+
+      await deleteDoc(doc(db, 'users', user.uid));
+
+      currentUserData = null;
+      allTransactions = [];
+      setupAccounts = [];
+      renderSetupAccounts();
+      
+      mainApp.classList.add('hidden');
+      balanceSetup.classList.remove('hidden');
+    });
+
+    // Add expense
+    document.getElementById('add-expense-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const name = document.getElementById('expense-name').value;
+      const amount = parseFloat(document.getElementById('expense-amount').value);
+      let category = document.getElementById('expense-category').value;
+      const newCategory = document.getElementById('expense-category-new').value.trim();
+      const account = document.getElementById('expense-account').value;
+      const date = document.getElementById('expense-date').value;
+
+      if (newCategory) {
+        category = newCategory;
+        if (!currentUserData.categories.includes(newCategory)) {
+          currentUserData.categories.push(newCategory);
+          await updateDoc(doc(db, 'users', user.uid), { categories: currentUserData.categories });
+          populateCategoryDropdown();
+        }
+      }
+
+      if (!amount || !date || !account) {
+        alert('Please enter amount, date, and account.');
+        return;
+      }
+
+      await addDoc(collection(db, 'transactions'), {
+        userId: user.uid,
+        type: 'expense',
+        name: name,
+        amount: amount,
+        category: category,
+        account: account,
+        date: date,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('expense-name').value = '';
+      document.getElementById('expense-amount').value = '';
+      document.getElementById('expense-category').value = '';
+      document.getElementById('expense-category-new').value = '';
+      document.getElementById('expense-account').value = '';
+      document.getElementById('expense-date').value = '';
+    });
+
+    // Add income
+    document.getElementById('add-income-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const name = document.getElementById('income-name').value;
+      const amount = parseFloat(document.getElementById('income-amount').value);
+      const account = document.getElementById('income-account').value;
+      const date = document.getElementById('income-date').value;
+
+      if (!amount || !date || !account) {
+        alert('Please enter amount, date, and account.');
+        return;
+      }
+
+      await addDoc(collection(db, 'transactions'), {
+        userId: user.uid,
+        type: 'income',
+        name: name,
+        amount: amount,
+        account: account,
+        date: date,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('income-name').value = '';
+      document.getElementById('income-amount').value = '';
+      document.getElementById('income-account').value = '';
+      document.getElementById('income-date').value = '';
+    });
+
+    // Add credit card payment
+    document.getElementById('add-payment-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const fromAccount = document.getElementById('payment-from').value;
+      const card = document.getElementById('payment-card').value;
+      const amount = parseFloat(document.getElementById('payment-amount').value);
+      const date = document.getElementById('payment-date').value;
+
+      if (!amount || !date || !card || !fromAccount) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      await addDoc(collection(db, 'transactions'), {
+        userId: user.uid,
+        type: 'payment',
+        name: `Payment to ${card}`,
+        amount: amount,
+        account: card,
+        fromAccount: fromAccount,
+        date: date,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('payment-from').value = '';
+      document.getElementById('payment-card').value = '';
+      document.getElementById('payment-amount').value = '';
+      document.getElementById('payment-date').value = '';
+    });
+
+    // Add transfer
+    document.getElementById('add-transfer-btn').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const fromAccount = document.getElementById('transfer-from').value;
+      const toAccount = document.getElementById('transfer-to').value;
+      const amount = parseFloat(document.getElementById('transfer-amount').value);
+      const date = document.getElementById('transfer-date').value;
+
+      if (!amount || !date || !fromAccount || !toAccount) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      if (fromAccount === toAccount) {
+        alert('Cannot transfer to the same account.');
+        return;
+      }
+
+      await addDoc(collection(db, 'transactions'), {
+        userId: user.uid,
+        type: 'transfer',
+        name: `Transfer: ${fromAccount} → ${toAccount}`,
+        amount: amount,
+        account: fromAccount,
+        toAccount: toAccount,
+        date: date,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('transfer-from').value = '';
+      document.getElementById('transfer-to').value = '';
+      document.getElementById('transfer-amount').value = '';
+      document.getElementById('transfer-date').value = '';
+    });
+
+    function updateBalanceDisplay() {
+      const currentBalances = {};
+      currentUserData.accounts.forEach(acc => {
+        currentBalances[acc.name] = { balance: acc.startingBalance, type: acc.type };
+      });
+
+      allTransactions.forEach(t => {
+        const account = t.account;
+        const amount = t.amount;
+
+        if (!currentBalances[account]) return;
+
+        if (t.type === 'income') {
+          currentBalances[account].balance += amount;
+        } else if (t.type === 'expense') {
+          if (currentBalances[account].type === 'credit') {
+            currentBalances[account].balance += amount;
+          } else {
+            currentBalances[account].balance -= amount;
+          }
+        } else if (t.type === 'payment') {
+          const fromAccount = t.fromAccount;
+          if (currentBalances[fromAccount]) {
+            currentBalances[fromAccount].balance -= amount;
+          }
+          currentBalances[account].balance -= amount;
+        } else if (t.type === 'transfer') {
+          const toAccount = t.toAccount;
+          currentBalances[account].balance -= amount;
+          if (currentBalances[toAccount]) {
+            currentBalances[toAccount].balance += amount;
+          }
+        }
+      });
+
+      const balanceSummary = document.getElementById('balance-summary');
+      let balanceHtml = '';
+
+      const bankAccounts = currentUserData.accounts.filter(a => a.type === 'bank');
+      const creditCards = currentUserData.accounts.filter(a => a.type === 'credit');
+
+      bankAccounts.forEach(acc => {
+        const bal = currentBalances[acc.name]?.balance || 0;
+        const color = bal >= 0 ? '#6fbf73' : '#ff6b6b';
+        balanceHtml += `<div style="background: #2a2a2a; padding: 0.5rem; border-radius: 4px;">
+          <div style="color: #888; font-size: 0.85rem;">${acc.name} <button class="edit-account-btn" data-name="${acc.name}" style="padding: 0.1rem 0.3rem; font-size: 0.7rem; margin-left: 0.25rem;">Edit</button></div>
+          <div style="color: ${color}; font-size: 1.1rem;">${bal.toFixed(2)}</div>
+        </div>`;
+      });
+
+      creditCards.forEach(acc => {
+        const bal = currentBalances[acc.name]?.balance || 0;
+        const color = bal > 0 ? '#ff6b6b' : '#6fbf73';
+        balanceHtml += `<div style="background: #2a2a2a; padding: 0.5rem; border-radius: 4px;">
+          <div style="color: #888; font-size: 0.85rem;">${acc.name} <button class="edit-account-btn" data-name="${acc.name}" style="padding: 0.1rem 0.3rem; font-size: 0.7rem; margin-left: 0.25rem;">Edit</button></div>
+          <div style="color: ${color}; font-size: 1.1rem;">${bal > 0 ? '-' : ''}${Math.abs(bal).toFixed(2)}</div>
+        </div>`;
+      });
+
+      balanceSummary.innerHTML = balanceHtml;
+
+      // Attach edit handlers
+      balanceSummary.querySelectorAll('.edit-account-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const accName = btn.dataset.name;
+          const acc = currentUserData.accounts.find(a => a.name === accName);
+          if (acc) {
+            document.getElementById('edit-account-name').textContent = `Account: ${acc.name} (${acc.type === 'credit' ? 'Credit Card' : 'Bank Account'})`;
+            document.getElementById('edit-account-balance').value = acc.startingBalance;
+            document.getElementById('edit-account-form').dataset.accountName = acc.name;
+            document.getElementById('edit-account-form').classList.remove('hidden');
+            document.getElementById('add-account-form').classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    // Load and display transactions
+    function loadTransactions(userId) {
+      const q = query(
+        collection(db, 'transactions'),
+        where('userId', '==', userId),
+        orderBy('createdAt', 'desc'),
+        limit(10)
+      );
+
+      const allQ = query(
+        collection(db, 'transactions'),
+        where('userId', '==', userId)
+      );
+
+      unsubscribeAllTransactions = onSnapshot(allQ, (allSnapshot) => {
+        allTransactions = [];
+        allSnapshot.forEach((docSnap) => {
+          allTransactions.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        updateBalanceDisplay();
+        updateMonthlySummary();
+      });
+
+      unsubscribeTransactions = onSnapshot(q, (snapshot) => {
+        const transactionList = document.getElementById('transaction-list');
+        
+        if (snapshot.empty) {
+          transactionList.innerHTML = '<p style="color: #888;">No transactions yet.</p>';
+          return;
+        }
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Account</th>
+                <th>Amount</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          let amountDisplay;
+          
+          if (d.type === 'income') {
+            amountDisplay = `<span style="color: #6fbf73;">+$${d.amount.toFixed(2)}</span>`;
+          } else if (d.type === 'payment') {
+            amountDisplay = `<span style="color: #6fbf73;">-$${d.amount.toFixed(2)}</span>`;
+          } else if (d.type === 'transfer') {
+            amountDisplay = `<span style="color: #888;">$${d.amount.toFixed(2)}</span>`;
+          } else {
+            amountDisplay = `<span style="color: #ff6b6b;">-$${d.amount.toFixed(2)}</span>`;
+          }
+
+          html += `
+            <tr>
+              <td>${d.date}</td>
+              <td>${d.name || '—'}</td>
+              <td>${d.category || '—'}</td>
+              <td>${d.account || '—'}</td>
+              <td>${amountDisplay}</td>
+              <td><button class="delete-btn" data-id="${docSnap.id}">Delete</button></td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table>';
+        transactionList.innerHTML = html;
+
+        transactionList.querySelectorAll('.delete-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await deleteDoc(doc(db, 'transactions', btn.dataset.id));
+          });
+        });
+      });
+    }
+  </script>
+</body>
+</html>
